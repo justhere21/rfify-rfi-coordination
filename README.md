@@ -2,6 +2,9 @@
 
 RFIfy is Team 5's INFO 492 capstone project. It explores whether an AI-assisted pre-routing review and a shared status view can reduce avoidable delays as a Request for Information (RFI) moves from a subcontractor to a general contractor (GC) and then to the design team. AI findings are recommendations only; people retain authority over routing, design, cost, schedule, safety, and approval decisions.
 
+Website: [https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/]
+Demo Video: [https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/demo.html]
+
 ## Final thesis verdict
 
 The current evidence does **not** validate the original target of reducing average RFI response time by at least 20%. The team's Demo 4 comparison reported 3:58 for a manual workflow, 3:35 in RFIfy, and 3:04 with a general-purpose LLM. RFIfy was 23 seconds, or 9.7%, faster than the manual workflow but below the 20% target. This was a small task-time comparison, not a measurement of the full construction RFI response cycle.
