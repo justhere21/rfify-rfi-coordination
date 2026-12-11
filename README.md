@@ -10,6 +10,7 @@ The current evidence does **not** validate the original target of reducing avera
 
 | Deliverable | Location | Status |
 | --- | --- | --- |
+| GTM claims table | [`CLAIMS.md`](CLAIMS.md) | Current landing-page and linked-analysis claims audited; reconcile the final video and page before handoff |
 | Final application / Demo 5 | [`demo4/app/`](demo4/app/) | Runs locally; no verified public deployment URL is recorded |
 | Demo 1–4 artifacts | [`docs/`](docs/), [`demo2/`](demo2/), [`demo3/`](demo3/), [`demo4/`](demo4/) | Included |
 | RFI Lab artifacts | [`demo2/data/`](demo2/data/) and [`eval/evaluation-lab-writeup.md`](eval/evaluation-lab-writeup.md) | Included |
