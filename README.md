@@ -2,8 +2,8 @@
 
 RFIfy is Team 5's INFO 492 capstone project. It explores whether an AI-assisted pre-routing review and a shared status view can reduce avoidable delays as a Request for Information (RFI) moves from a subcontractor to a general contractor (GC) and then to the design team. AI findings are recommendations only; people retain authority over routing, design, cost, schedule, safety, and approval decisions.
 
-Website: [https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/]
-Demo Video: [https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/demo.html]
+Website: https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/
+Demo Video: https://rfify-rfi-coordination-k6vd8o7z5-rfi-fy.vercel.app/site/demo.html
 
 ## Final thesis verdict
 
