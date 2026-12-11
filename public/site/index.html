@@ -3,86 +3,377 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RFIfy · AI-assisted RFI triage and routing</title>
+<title>RFIfy · AI-assisted RFI triage and status tracking</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#4F5F7D}a:hover{color:#2B3047}
+html{scroll-behavior:smooth}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif}
+a{color:#3A54A8}a:hover{color:#1F2650}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5}
+button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none !important}
+/* Interactive states for buttons and button-style links */
+a[style*="border-radius"],button[style*="border-radius"]{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease,background-color .16s ease}
+a[style*="border-radius"]:hover,button[style*="border-radius"]:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(31,38,80,.24);filter:brightness(1.07)}
+a[style*="border-radius"]:active,button[style*="border-radius"]:not(:disabled):active{transform:translateY(0);box-shadow:0 3px 8px rgba(31,38,80,.2);filter:brightness(.97)}
+a[style*="border-radius: 10px; padding: 13px 22px"]:hover{background:rgba(255,255,255,.12) !important}
+a:focus-visible,button:focus-visible{outline:3px solid #FFC83D;outline-offset:3px;border-radius:8px}
+.link-arrow svg{transition:transform .16s ease}
+.link-arrow:hover{color:#3A54A8 !important}
+.link-arrow:hover svg{transform:translateX(5px)}
+.site-nav a,.site-header a[href="/site/demo.html"]{border-radius:8px;transition:background-color .16s ease,color .16s ease}
+.site-nav a:hover,.site-header a[href="/site/demo.html"]:hover{background:rgba(255,255,255,.12);color:#FFFFFF !important}
+footer a[style*="color: #FFFFFF"]{transition:color .16s ease}
+footer a[style*="color: #FFFFFF"]:hover{color:#FFC83D !important;text-decoration:underline !important}
+.hiw-stop .hiw-dot{transition:transform .16s ease}
+.hiw-stop:hover .hiw-dot{transform:scale(1.2)}
+.hiw-stop:hover .hiw-label{color:#1F2650 !important}
+.hiw-card{transition:border-color .2s ease,box-shadow .2s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}a:hover,button:hover{transform:none !important}}
+@media (max-width:700px){
+  .site-header{padding:12px 16px !important}
+  .site-nav{margin-left:0 !important;order:3;width:100%}
+  .hero-title{font-size:46px !important}
+  .page-title{font-size:40px !important}
+  .results-card{padding:28px 24px !important}
+  .results-num{font-size:68px !important}
+}
 </style>
 </head>
 <body>
-<div style="min-height: 100vh; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #2B3047">
-<header style="background: #3F4664; border-bottom: 4px solid #EF9553; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<a href="/site/" style="text-decoration: none; font-weight: 800; font-size: 24px; letter-spacing: -0.03em; color: #fff">RFI<span style="color: #F4C663">fy</span></a>
-<nav style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: 20px" aria-label="Site"><a href="/site/" aria-current="page" style="color: #FFFFFF; text-decoration: none; padding: 9px 12px; font-size: 15px; font-weight: 700">Home</a><a href="/site/analysis.html" style="color: #AEB6C8; text-decoration: none; padding: 9px 12px; font-size: 15px; font-weight: 500">Analysis</a><a href="/site/team.html" style="color: #AEB6C8; text-decoration: none; padding: 9px 12px; font-size: 15px; font-weight: 500">Team</a><a href="/site/contact.html" style="color: #AEB6C8; text-decoration: none; padding: 9px 12px; font-size: 15px; font-weight: 500">Contact</a></nav>
-<a href="/" style="margin-left: auto; background: #EF9553; color: #2B3047; text-decoration: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; font-size: 15px">Open RFIfy</a>
-</header>
-<section style="background: #F7F8FB; border-bottom: 1px solid #E6E8EF">
-<div style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 72px; padding-bottom: 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 20px">
-<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: #FDE9DA; color: #7A3E14; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7A3E14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg> AI-assisted RFI triage and routing</span>
-<h1 style="margin: 0; font-size: 52px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800">Every RFI triaged, routed and accounted for.</h1>
-<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4A5266; max-width: 580px">RFIfy's AI reads each RFI against your daily logs, flags what doesn't add up, and suggests who should act next. The GC decides, and the whole team sees where every RFI stands.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="/" style="background: #3F4664; color: #fff; text-decoration: none; border-radius: 10px; padding: 14px 22px; font-weight: 700">Open RFIfy</a><a href="/site/analysis.html" style="background: #fff; color: #2B3047; text-decoration: none; border: 1px solid #CDD2DD; border-radius: 10px; padding: 13px 22px; font-weight: 600">Read the final analysis</a></div>
+<div style="min-height: 100vh; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1F2650">
+
+
+<header class="site-header" style="background: #323F8F; border-bottom: 4px solid #FF8A3D; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: relative; z-index: 3">
+<a href="/site/" style="text-decoration: none; font-family: Archivo, Inter, sans-serif; font-weight: 900; font-size: 26px; letter-spacing: -0.03em; color: #FFFFFF">RFI<span style="color: #FFC83D">fy</span></a>
+<nav class="site-nav" aria-label="Site" style="display: flex; flex-wrap: wrap; gap: 4px; margin-left: 28px">
+<a href="#why" style="color: #D6DDF5; text-decoration: none; padding: 10px 11px; font-size: 15px; font-weight: 600">Why RFIfy</a>
+<a href="#how-it-works" style="color: #D6DDF5; text-decoration: none; padding: 10px 11px; font-size: 15px; font-weight: 600">How it works</a>
+<a href="#teams" style="color: #D6DDF5; text-decoration: none; padding: 10px 11px; font-size: 15px; font-weight: 600">For your team</a>
+<a href="/site/contact.html" style="color: #D6DDF5; text-decoration: none; padding: 10px 11px; font-size: 15px; font-weight: 600">Contact</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="/site/demo.html" style="display: inline-flex; align-items: center; gap: 7px; color: #FFFFFF; text-decoration: none; padding: 10px 12px; font-size: 15px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m10 8 6 4-6 4z"></path></svg>Demo video</a>
+<a href="/" style="background: #FF8A3D; color: #1F2650; text-decoration: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; font-size: 15px">Open RFIfy</a>
 </div>
-<div style="flex: 1 1 380px; background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(43,48,71,0.12); display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; color: #5B6478; font-weight: 600">RFI-019 · LMC Plumbing</span><span style="margin-left: auto"><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #EF9553; color: #2B3047">Under Review</span></span></div>
-<div style="font-size: 18px; font-weight: 700">Sleeve Size at Grid 3, Second Floor</div>
-<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #4F5F7D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F5F7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg> AI triage</div>
-<div style="background: #FBE7E5; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5"><strong style="color: #A23B35">Labor Discrepancy · MEDIUM</strong><br>The RFI says the crew stood idle on 11/24 and 11/25. The daily log records one worker, and 12 sleeves installed on 11/25.</div>
-<div style="font-size: 14px; color: #3A4157"><strong style="color: #2B3047">Suggested routing:</strong> Robert Martin (LMC Plumbing) confirms the crew size first. Then Fred Gray (EC4B Engineer).</div>
-<div style="font-size: 12px; color: #5B6478">Example from the demo project. The GC reviews every suggestion.</div>
+</header>
+
+<section id="top" style="background: #F7F8FB; border-bottom: 1px solid #E6E8EF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 104px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 3 1 600px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
+<span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: #1F2650">AI-ASSISTED RFI TRIAGE AND STATUS TRACKING</span>
+<h1 class="hero-title" style="margin: 0; font-size: 72px; line-height: 0.98; letter-spacing: -0.035em; font-weight: 900">Spend less time processing RFIs.</h1>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #3A4157; max-width: 820px">AI-assisted assessment and centralized workflow management help reduce manual effort and improve visibility.</p>
+<p style="margin: -8px 0 0; font-size: 16px; line-height: 1.5; color: #4A5266; font-weight: 600; max-width: 760px">Your RFI processing partner. We simplify the workload, bring clarity to the process, and keep you in control.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 6px">
+<a href="/site/demo.html" style="display: inline-flex; align-items: center; gap: 10px; background: #FF8A3D; color: #1F2650; text-decoration: none; border-radius: 8px; padding: 17px 28px; font-weight: 800; font-size: 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m10 8 6 4-6 4z"></path></svg>Watch the demo</a>
+<a href="/" class="link-arrow" style="display: inline-flex; align-items: center; gap: 10px; color: #1F2650; text-decoration: none; font-weight: 800; font-size: 18px; padding: 14px 4px">Explore the platform<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+</div>
+</div>
+<div aria-label="Example of the shared RFI list" role="img" style="flex: 1 1 340px; min-width: 0; align-self: center; background: #FFFFFF; border: 1px solid #E1E4EC; border-radius: 16px; box-shadow: 0 24px 60px rgba(43,48,71,0.14); overflow: hidden"><div style="padding: 14px 16px; background: #F7F8FB; display: flex; align-items: center; gap: 10px"><strong style="font-size: 14px">All RFIs</strong><span style="margin-left: auto; font-size: 12px; font-weight: 700; color: #913F05; background: #FFE6D1; border-radius: 999px; padding: 3px 10px">2 need your action</span></div><div style="padding: 12px 16px; border-top: 1px solid #EEF0F5; display: flex; flex-direction: column; gap: 6px; background: #FFF8F1"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #5B6478">RFI-021 · Chicago City Plumbing</span><span style="margin-left: auto"><span style="border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #FF8A3D; color: #1F2650">Under Review</span></span></div><div style="font-weight: 700; font-size: 14px">Floor Drain FD-2 Over Beam B-12</div><div style="font-size: 12px; color: #3A4157"><span style="color: #5B6478">Next action by: </span>Sarah Jones · Chicago City Plumbing</div></div><div style="padding: 12px 16px; border-top: 1px solid #EEF0F5; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #5B6478">RFI-020 · Chicago City Plumbing</span><span style="margin-left: auto"><span style="border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #3A54A8; color: #FFFFFF">Submitted</span></span></div><div style="font-weight: 700; font-size: 14px">Classroom Sink Rough-in Height</div><div style="font-size: 12px; color: #3A4157"><span style="color: #5B6478">Next action by: </span>Alex Devin · GC</div></div><div style="padding: 12px 16px; border-top: 1px solid #EEF0F5; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #5B6478">RFI-019 · Chicago City Plumbing</span><span style="margin-left: auto"><span style="border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #FF8A3D; color: #1F2650">Under Review</span></span></div><div style="font-weight: 700; font-size: 14px">Sleeve Size at Grid 3</div><div style="font-size: 12px; color: #3A4157"><span style="color: #5B6478">Next action by: </span>Fred Gray · Chicago Structure</div></div><div style="padding: 12px 16px; border-top: 1px solid #EEF0F5; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #5B6478">RFI-017 · Chicago City Plumbing</span><span style="margin-left: auto"><span style="border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #2F7D55; color: #FFFFFF">Complete</span></span></div><div style="font-weight: 700; font-size: 14px">Drain Locations at Beam Line B</div><div style="font-size: 12px; color: #3A4157"><span style="color: #5B6478">Next action by: </span>—</div></div><div style="padding: 10px 16px; border-top: 1px solid #EEF0F5; font-size: 12px; color: #5B6478">Example from the demo project. Every team sees the same status.</div></div>
+</div>
+</section>
+
+<section id="why" style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">Why teams use RFIfy</span>
+<h2 style="margin: 0; font-size: 38px; line-height: 1.12; letter-spacing: -0.025em">Less manual work, more control.</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
+<h3 style="margin: 0; font-size: 21px">AI-assisted assessment</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">Each RFI is checked against your daily logs and submittals. Discrepancies are flagged with evidence, rated using your severity guide, and a reviewer is suggested.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+<h3 style="margin: 0; font-size: 21px">GC-controlled decisions</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">The AI suggests, the GC decides. Every flag is confirmed or dismissed before an RFI moves, and every decision is kept on record.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+<h3 style="margin: 0; font-size: 21px">Centralized workflow visibility</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">One shared list for the whole project. Subcontractors, the GC and design see the same status and the same next person, so no RFI gets lost.</p>
 </div>
 </div>
 </section>
-<section style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 64px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px"><h2 style="margin: 0; font-size: 34px; letter-spacing: -0.02em">How AI triage and routing works</h2><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">The AI does the reading and the cross-checking. People make the calls.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px">
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #3F4664; color: #fff; display: grid; place-items: center; font-weight: 800">1</span><h3 style="margin: 0; font-size: 18px">Read</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A5266">Each RFI is read as soon as it's submitted, along with the daily logs from the same work.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #3F4664; color: #fff; display: grid; place-items: center; font-weight: 800">2</span><h3 style="margin: 0; font-size: 18px">Check</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A5266">Crew sizes, hours, dates and work status are compared with what the logs record. Conflicts are flagged HIGH, MEDIUM or LOW, with the evidence.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #3F4664; color: #fff; display: grid; place-items: center; font-weight: 800">3</span><h3 style="margin: 0; font-size: 18px">Suggest</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A5266">The AI suggests who should act next and drafts the message, such as asking the submitter to confirm the facts first.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #3F4664; color: #fff; display: grid; place-items: center; font-weight: 800">4</span><h3 style="margin: 0; font-size: 18px">Decide</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A5266">The GC confirms or dismisses each flag, then accepts the suggestion or routes it elsewhere. Every choice is recorded.</p></div>
-</div></section>
-<section style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center"><div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #F4C663; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B3047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">Full visibility</span></div><h2 style="margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em">No RFI gets lost.</h2><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">One shared list for the whole project. Subcontractors, the GC and design see the same status and the same next person, so everyone knows whose turn it is.</p><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span><strong>Next action by</strong> on every RFI, kept in step as it moves between teams</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span><strong>My Action Required</strong> shows each team what's waiting on them, most urgent first</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>Overdue and due-soon RFIs stand out, with alerts in each person's inbox</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>Questions, replies, files and answers stay with the RFI, so its whole history is in one place</span></li></ul></div><div style="flex: 1 1 380px; min-width: 0"><div style="background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; padding: 0; overflow: hidden; box-shadow: 0 18px 40px rgba(43,48,71,0.10)"><div style="padding: 14px 16px; display: flex; align-items: center; gap: 10px; background: #F7F8FB"><strong style="font-size: 14px">All RFIs</strong><span style="font-size: 13px; color: #5B6478">Same list, same status, for every team</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #EEF0F5"><div style="flex: 1 1 200px"><div style="font-size: 12px; color: #5B6478">RFI-024 · Javen</div><div style="font-weight: 600; font-size: 14px">Utility Pole at Parking Entrance</div></div><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #EF9553; color: #2B3047">Under Review</span><span style="font-size: 13px; color: #3A4157; min-width: 150px"><span style="color: #5B6478">Next: </span>Marcus Collins · GC</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #EEF0F5"><div style="flex: 1 1 200px"><div style="font-size: 12px; color: #5B6478">RFI-021 · LMC Plumbing</div><div style="font-weight: 600; font-size: 14px">Floor Drain FD-2 Over Beam B-12</div></div><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #EF9553; color: #2B3047">Under Review</span><span style="font-size: 13px; color: #3A4157; min-width: 150px"><span style="color: #5B6478">Next: </span>LMC Plumbing team</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #EEF0F5"><div style="flex: 1 1 200px"><div style="font-size: 12px; color: #5B6478">RFI-030 · McGrain Mechanical</div><div style="font-weight: 600; font-size: 14px">Duct Conflict at Grid C-4</div></div><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #EF9553; color: #2B3047">Under Review</span><span style="font-size: 13px; color: #3A4157; min-width: 150px"><span style="color: #5B6478">Next: </span>Fred Gray · EC4B</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #EEF0F5"><div style="flex: 1 1 200px"><div style="font-size: 12px; color: #5B6478">RFI-026 · Javen</div><div style="font-weight: 600; font-size: 14px">Storefront Head Height</div></div><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #4F5F7D; color: #fff">Submitted</span><span style="font-size: 13px; color: #3A4157; min-width: 150px"><span style="color: #5B6478">Next: </span>Marcus Collins · GC</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #EEF0F5"><div style="flex: 1 1 200px"><div style="font-size: 12px; color: #5B6478">RFI-012 · LMC Plumbing</div><div style="font-weight: 600; font-size: 14px">Hose Bibb Height at Loading Dock</div></div><span style="border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #2F7D55; color: #fff">Complete</span><span style="font-size: 13px; color: #3A4157; min-width: 150px"><span style="color: #5B6478">Next: </span>—</span></div></div></div></section>
-<section style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center"><div style="flex: 1 1 380px; min-width: 0"><div style="background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; box-shadow: 0 18px 40px rgba(43,48,71,0.10); display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; color: #5B6478">AI suggests: <strong style="color: #2B3047">Request clarification from Robert Martin (LMC Plumbing)</strong></div>
+
+<section id="ai-triage" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg></span><span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">What the AI assistant does</span></div>
+<h2 style="margin: 0; font-size: 36px; line-height: 1.12; letter-spacing: -0.025em">Catch issues before they cost you time.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">AI checks every RFI against your daily logs and submittals, flags conflicts, assesses severity, and recommends who should act next.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Spot discrepancies:</strong> Compare RFIs against daily logs and submittals.</span></li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Assess severity:</strong> Rate each issue HIGH, MEDIUM or LOW using your guidelines.</span></li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Recommend next steps:</strong> Suggest who should act and draft a response for you to review and send.</span></li>
+</ul>
+</div>
+<div style="flex: 1.15 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E1E4EC; border-radius: 16px; box-shadow: 0 24px 60px rgba(43,48,71,0.12); overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; background: #F7F8FB; border-bottom: 1px solid #EEF0F5">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #3A54A8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3A54A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg>AI triage</span>
+<span style="font-size: 13px; color: #5B6478">RFI-021 · Chicago City Plumbing</span>
+<span style="margin-left: auto; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; background: #A23B35; color: #FFFFFF">Severity: HIGH</span>
+</div>
+<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 18px; font-weight: 700">Floor Drain FD-2 Over Beam B-12</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 700; color: #5B6478; text-transform: uppercase; letter-spacing: .06em">Checked against</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="display: inline-flex; align-items: center; gap: 5px; border: 1px solid #CFE5D8; background: #EEF7F1; color: #1F5E3D; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1F5E3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Daily logs</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; border: 1px solid #CFE5D8; background: #EEF7F1; color: #1F5E3D; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1F5E3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Submittals</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; border: 1px solid #CFE5D8; background: #EEF7F1; color: #1F5E3D; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1F5E3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Severity guide</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 700; color: #5B6478; text-transform: uppercase; letter-spacing: .06em">Findings · 2</span>
+<div style="background: #FBE7E5; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><strong style="color: #A23B35">Schedule mismatch · HIGH</strong><br>The RFI says drain work stopped on Mar 16, but the daily log shows the plumbing crew installing drains at Grid B that day. Rated HIGH by your severity guide: disputed delay claim.</div>
+<div style="background: #E5EBFA; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><strong style="color: #323F8F">Scope variance · MEDIUM</strong><br>Approved submittal P-04 lists a 4-inch drain body. The RFI describes a 6-inch drain. Confirm which one is being installed.</div>
+</div>
+<div style="border: 1px solid #E6E8EF; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #3A4157"><strong style="color: #1F2650">Suggested next step:</strong> ask Sarah Jones to confirm the work dates and drain size, then route to Fred Gray (Chicago Structure).</div>
+<div style="background: #F7F8FB; border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #3A4157"><span style="font-size: 11px; font-weight: 700; color: #5B6478; text-transform: uppercase; letter-spacing: .06em">Drafted message</span><br>Hi Sarah, the Mar 16 daily log shows your crew installing drains at Grid B, and submittal P-04 lists a 4-inch drain body. Can you confirm the dates and the drain size before we send this to design?</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="border: 0; background: #323F8F; color: #FFFFFF; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700">Use draft</span>
+<span style="border: 1px solid #CDD2DD; background: #FFFFFF; color: #1F2650; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600">Edit</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="gc-controls" style="background: #F7F8FB; border-top: 1px solid #E6E8EF; border-bottom: 1px solid #E6E8EF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap-reverse; gap: 56px; align-items: center">
+<div style="flex: 1.15 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E1E4EC; border-radius: 16px; box-shadow: 0 24px 60px rgba(43,48,71,0.12); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-size: 12px; color: #5B6478; font-weight: 600">RFI-019 · Sleeve Size at Grid 3</span><span style="margin-left: auto; font-size: 12px; font-weight: 700; color: #913F05; background: #FFE6D1; border-radius: 999px; padding: 3px 10px">1 AI flag left to review</span></div>
+<div style="font-size: 13px; color: #5B6478">AI suggests: <strong style="color: #1F2650">Request clarification from Robert Martin</strong></div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<div style="border: 2px solid #EF9553; background: #FEF4EC; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Request clarification</div>
+<div style="border: 2px solid #FF8A3D; background: #FFF3E8; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Request clarification</div>
 <div style="border: 1px solid #E6E8EF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Route</div>
 <div style="border: 1px solid #E6E8EF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Approve &amp; close</div>
-<div style="border: 1px solid #E6E8EF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Reject</div></div>
-<div style="background: #F7F8FB; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #3A4157">Route to Fred Gray instead · <span style="color: #5B6478">Reason recorded: "Size is on P-201 detail 3."</span></div>
-<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #5B6478"><span style="background: #E6E8EF; color: #5B6478; border-radius: 10px; padding: 8px 14px; font-weight: 600">Route to Fred Gray</span>Review the AI flags first (1 left)</div></div></div><div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #F4C663; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B3047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">GC in control</span></div><h2 style="margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em">The AI suggests. The GC decides.</h2><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">Nothing moves until the GC says so. The AI's review is advice, and the GC has the final word on every RFI.</p><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span><strong>Approval gate:</strong> the GC can't route or close an RFI until every AI flag is confirmed or dismissed</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>Accept the AI's suggested person, or override it with a reason that's kept on record</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>Request clarification, route, approve and close, or reject, all from one place</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>Set severity and due dates, and accept delay and cost estimates before they count</span></li><li style="display: flex; gap: 10px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 7px; height: 7px; border-radius: 999px; background: #EF9553; margin-top: 8px"></span><span>A full audit history of every change, and 30 seconds to undo a decision</span></li></ul></div></section>
-<section style="background: #F7F8FB; border-top: 1px solid #E6E8EF; border-bottom: 1px solid #E6E8EF">
-<div style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #F4C663; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B3047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18.5 14.8c1.7.8 2.7 2.6 3 5.2"></path></svg></span><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">Built for each team</span></div><h2 style="margin: 0; font-size: 32px; letter-spacing: -0.02em">Each team sees what it needs, and nothing it doesn't.</h2><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">Your company decides your view. Every screen puts the one thing you need to do at the top.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px">
-<div style="background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; border-top: 4px solid #EF9553"><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">Subcontractors</span><h3 style="margin: 0; font-size: 20px">Submit fast, always know where it stands</h3></div>
-<div style="background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; border-top: 4px solid #EF9553"><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">General contractor</span><h3 style="margin: 0; font-size: 20px">Run every RFI on the project</h3></div>
-<div style="background: #fff; border: 1px solid #E6E8EF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; border-top: 4px solid #EF9553"><span style="font-size: 13px; font-weight: 700; color: #4F5F7D; text-transform: uppercase; letter-spacing: .06em">Design</span><h3 style="margin: 0; font-size: 20px">Only the RFIs routed to you</h3></div>
-</div></div></section>
-<section style="background: #3F4664; color: #fff">
-<div style="max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; padding-top: 56px; padding-bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
-<div style="flex: 1 1 480px"><h2 style="margin: 0; font-size: 32px; letter-spacing: -0.02em">Follow one RFI from submission to answer</h2><p style="margin: 10px 0 0; font-size: 17px; color: #D5DAE6; line-height: 1.55">See the AI flag a conflict, the GC route it, and design answer, using the demo project.</p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="/site/analysis.html" style="background: #EF9553; color: #2B3047; text-decoration: none; border-radius: 10px; padding: 14px 22px; font-weight: 700">Read the final analysis</a><a href="/site/contact.html" style="background: transparent; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 13px 22px; font-weight: 600">Leave Feedback</a></div>
-</div></section>
-<footer style="border-top: 1px solid #E6E8EF; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 14px; color: #5B6478">
-<span style="font-weight: 800; color: #2B3047; letter-spacing: -0.02em">RFI<span style="color: #EF9553">fy</span></span>
-<span>RFI triage for construction teams</span>
-<span style="margin-left: auto; display: flex; gap: 16px"><a href="/site/analysis.html">Final analysis</a><a href="/site/team.html">Team</a><a href="/site/contact.html">Contact</a><a href="/">Sign in</a></span>
+<div style="border: 1px solid #E6E8EF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">Reject</div>
+</div>
+<div style="background: #F7F8FB; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #3A4157">Route to Fred Gray instead · <span style="color: #5B6478">Reason recorded: "Size is on P-201 detail 3."</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #5B6478"><span style="background: #E6E8EF; color: #5B6478; border-radius: 8px; padding: 8px 14px; font-weight: 600">Route to Fred Gray</span>Review the AI flags first</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E1E4EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 700; color: #5B6478; text-transform: uppercase; letter-spacing: .06em">Decision record</span>
+<div style="display: flex; gap: 12px; font-size: 13px; line-height: 1.45"><span style="flex: none; width: 52px; color: #5B6478">10:42</span><span><strong>AI</strong> flagged Labor discrepancy · MEDIUM</span></div>
+<div style="display: flex; gap: 12px; font-size: 13px; line-height: 1.45"><span style="flex: none; width: 52px; color: #5B6478">10:51</span><span><strong>Alex Devin (GC)</strong> confirmed the flag</span></div>
+<div style="display: flex; gap: 12px; font-size: 13px; line-height: 1.45"><span style="flex: none; width: 52px; color: #5B6478">10:52</span><span><strong>Alex Devin (GC)</strong> overrode suggested reviewer, with reason</span></div>
+</div>
+</div>
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">You're in control</span></div>
+<h2 style="margin: 0; font-size: 36px; line-height: 1.12; letter-spacing: -0.025em">AI recommends. You decide.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">Every AI recommendation is reviewed by you before an RFI moves forward. Every decision is recorded and traceable.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Review every flag:</strong> Confirm or dismiss AI findings before routing or closing.</span></li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Stay in control:</strong> Accept AI recommendations or override them with a recorded reason.</span></li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Manage everything in one place:</strong> Route, approve, reject and close RFIs, with control over severity, due dates, delays and costs.</span></li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #3A4157"><span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #FF8A3D; margin-top: 7px"></span><span><strong style="color: #1F2650">Maintain a full audit trail:</strong> Every AI recommendation, decision and action is recorded and traceable.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="results" style="background-color: #2A3784; background-image: linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px">
+<div aria-hidden="true" style="height: 14px; background-image: repeating-linear-gradient(-45deg, #FFC83D 0 16px, #1F2650 16px 32px)"></div>
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px; box-sizing: border-box">
+<div class="results-card" style="background: #FFF3E8; border: 1px solid #FFCDA6; border-radius: 20px; box-shadow: 0 24px 60px rgba(10,15,50,0.35); padding: 44px 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 56px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="results-num" style="font-size: 96px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: #1F2650">9.7%</span>
+<span style="font-size: 18px; font-weight: 700; color: #913F05">less processing time</span>
+</div>
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 700; color: #913F05; text-transform: uppercase; letter-spacing: .06em">Measured result</span>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #5B4632">During a simulated RFI processing task, we observed a 9.7% reduction in the time required to complete it.</p>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="height: 14px; background-image: repeating-linear-gradient(-45deg, #FFC83D 0 16px, #1F2650 16px 32px)"></div>
+</section>
+
+<section id="how-it-works" style="background: #F7F8FB; border-top: 1px solid #E6E8EF; border-bottom: 1px solid #E6E8EF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 80px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 780px">
+<span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">How it works</span>
+<h2 style="margin: 0; font-size: 38px; line-height: 1.12; letter-spacing: -0.025em">The AI does the reading and cross-checking. People make the calls.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266">From the moment an RFI is submitted, AI reviews the documentation, checks the facts, identifies conflicts and recommends next steps. You stay in control of every decision, every action and every outcome.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div id="hiw-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<div class="hiw-card" data-step="0" style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 14px; padding: 26px; box-shadow: none; display: flex; flex-direction: column; gap: 10px">
+<span class="hiw-num" style="width: 36px; height: 36px; border-radius: 10px; background: #323F8F; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">1</span>
+<span style="font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #B8500A">READ</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.3">Understand the full picture.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">Each RFI is read as soon as it's submitted, alongside the daily logs and submittals from the same work.</p>
+</div>
+<div class="hiw-card" data-step="1" style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 14px; padding: 26px; box-shadow: none; display: flex; flex-direction: column; gap: 10px">
+<span class="hiw-num" style="width: 36px; height: 36px; border-radius: 10px; background: #323F8F; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">2</span>
+<span style="font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #B8500A">CHECK</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.3">Cross-check the facts.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">Crew sizes, hours, dates, and work status are compared against the daily logs and submittals to find inconsistencies.</p>
+</div>
+<div class="hiw-card" data-step="2" style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 14px; padding: 26px; box-shadow: none; display: flex; flex-direction: column; gap: 10px">
+<span class="hiw-num" style="width: 36px; height: 36px; border-radius: 10px; background: #323F8F; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">3</span>
+<span style="font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #B8500A">SUGGEST</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.3">Find conflicts. Recommend next steps.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">Conflicts are flagged HIGH, MEDIUM, or LOW, with supporting evidence. The AI recommends who should act next and drafts suggested messages, such as asking the submitter to confirm the facts before proceeding.</p>
+</div>
+<div class="hiw-card" data-step="3" style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 14px; padding: 26px; box-shadow: none; display: flex; flex-direction: column; gap: 10px">
+<span class="hiw-num" style="width: 36px; height: 36px; border-radius: 10px; background: #323F8F; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">4</span>
+<span style="font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #B8500A">DECIDE</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.3">You make the call.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">The GC reviews each recommendation, confirms or dismisses each flag, and decides whether to accept the suggested next step or route the issue elsewhere. Every decision is recorded.</p>
+</div>
+<div class="hiw-card" data-step="4" style="background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 14px; padding: 26px; box-shadow: none; display: flex; flex-direction: column; gap: 10px">
+<span class="hiw-num" style="width: 36px; height: 36px; border-radius: 10px; background: #323F8F; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">5</span>
+<span style="font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #B8500A">TRACK</span>
+<h3 style="margin: 0; font-size: 17px; line-height: 1.3">Stay on top of every RFI.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5266">Follow each RFI as it moves through the process with a clear status tracker, notifications when action is needed, and a complete record of system recommendations, human decisions, and actions taken.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
+<button type="button" aria-label="Previous step" id="hiw-prev" style="flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #CDD2DD; background: #FFFFFF; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+<div style="flex: 1 1 420px; min-width: 0; position: relative">
+<div style="position: absolute; left: 10%; right: 10%; top: 9px; height: 6px; border-radius: 999px; background: #E1E4EC"></div>
+<div id="hiw-fill" style="position: absolute; left: 10%; top: 9px; height: 6px; border-radius: 999px; background: #FF8A3D; width: 0%"></div>
+<div style="position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))"><button type="button" class="hiw-stop" data-step="0" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px"><span class="hiw-dot" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid #CDD2DD; background: #FFFFFF"></span><span class="hiw-label" style="font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #5B6478">READ</span></button><button type="button" class="hiw-stop" data-step="1" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px"><span class="hiw-dot" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid #CDD2DD; background: #FFFFFF"></span><span class="hiw-label" style="font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #5B6478">CHECK</span></button><button type="button" class="hiw-stop" data-step="2" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px"><span class="hiw-dot" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid #CDD2DD; background: #FFFFFF"></span><span class="hiw-label" style="font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #5B6478">SUGGEST</span></button><button type="button" class="hiw-stop" data-step="3" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px"><span class="hiw-dot" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid #CDD2DD; background: #FFFFFF"></span><span class="hiw-label" style="font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #5B6478">DECIDE</span></button><button type="button" class="hiw-stop" data-step="4" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px"><span class="hiw-dot" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid #CDD2DD; background: #FFFFFF"></span><span class="hiw-label" style="font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #5B6478">TRACK</span></button></div>
+</div>
+<button type="button" aria-label="Next step" id="hiw-next" style="flex: none; width: 44px; height: 44px; border-radius: 999px; border: 0; background: #323F8F; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+<span id="hiw-count" aria-live="polite" style="flex: none; min-width: 96px; font-size: 14px; font-weight: 700; color: #3A4157">Step 1 of 5</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="teams" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 780px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FFC83D; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18.5 14.8c1.7.8 2.7 2.6 3 5.2"></path></svg></span><span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">Built for each team</span></div>
+<h2 style="margin: 0; font-size: 38px; line-height: 1.12; letter-spacing: -0.025em">Everyone sees what they need. Nothing they don't.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A5266; max-width: 877px">Everyone works in the same RFI process, and each role comes with its own ready-made workspace and workflow. Your role sets what you see and do, and every screen puts the next thing to act on at the top.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-top: 4px solid #FF8A3D; border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">Subcontractors</span>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.3">Submit quickly. Know where things stand.</h3>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; color: #4A5266">
+<li>Submit RFIs without extra steps</li>
+<li>See the status of every submission</li>
+<li>Know when clarification or action is needed</li>
+<li>Get updates as the RFI moves forward</li>
+</ul>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-top: 4px solid #FF8A3D; border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">General contractor</span>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.3">Manage every RFI. Keep the project moving.</h3>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; color: #4A5266">
+<li>Every RFI on the project in one view</li>
+<li>Review AI-identified conflicts and evidence</li>
+<li>Prioritize overdue items and open decisions</li>
+<li>Route, assign and track across teams</li>
+</ul>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E8EF; border-top: 4px solid #FF8A3D; border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 700; color: #3A54A8; text-transform: uppercase; letter-spacing: .06em">Design</span>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.3">Focus on what needs your expertise.</h3>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; color: #4A5266">
+<li>Only the RFIs routed to your team</li>
+<li>Supporting documents and evidence attached</li>
+<li>Respond and track open requests</li>
+<li>None of the noise from other trades</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section style="background: #323F8F; color: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 64px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 28px">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 34px; letter-spacing: -0.02em">See RFIfy in action.</h2>
+<p style="margin: 0; font-size: 17px; color: #DCE2F7; line-height: 1.55">Watch one RFI go from submission to answer, or explore the platform with the demo project.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="/site/demo.html" style="display: inline-flex; align-items: center; gap: 10px; background: #FF8A3D; color: #1F2650; text-decoration: none; border-radius: 10px; padding: 14px 22px; font-weight: 700; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F2650" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m10 8 6 4-6 4z"></path></svg>Watch the demo</a>
+<a href="/" style="background: transparent; color: #FFFFFF; text-decoration: none; border: 1px solid rgba(255,255,255,0.55); border-radius: 10px; padding: 13px 22px; font-weight: 600; font-size: 16px">Explore the platform</a>
+</div>
+</div>
+</section>
+
+<footer id="contact" style="background: #1F2650; color: #DCE2F7">
+<div style="max-width: 1240px; margin: 0 auto; padding: 56px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px 56px">
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: Archivo, Inter, sans-serif; font-weight: 900; font-size: 28px; letter-spacing: -0.03em; color: #FFFFFF">RFI<span style="color: #FFC83D">fy</span></span>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; max-width: 320px">AI-assisted RFI triage and status tracking for construction teams.</p>
+<a href="/site/contact.html" style="align-self: flex-start; margin-top: 4px; background: #FF8A3D; color: #1F2650; text-decoration: none; border-radius: 8px; padding: 11px 18px; font-weight: 700; font-size: 15px">Leave feedback</a>
+</div>
+<div style="flex: 0 1 180px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFC83D">Product</span>
+<a href="#why" style="color: #FFFFFF; text-decoration: none">Why RFIfy</a>
+<a href="#ai-triage" style="color: #FFFFFF; text-decoration: none">AI triage</a>
+<a href="#gc-controls" style="color: #FFFFFF; text-decoration: none">GC controls</a>
+<a href="#how-it-works" style="color: #FFFFFF; text-decoration: none">How it works</a>
+<a href="#teams" style="color: #FFFFFF; text-decoration: none">For your team</a>
+</div>
+<div style="flex: 0 1 180px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFC83D">Resources</span>
+<a href="/site/demo.html" style="color: #FFFFFF; text-decoration: none">Demo video</a>
+<a href="/site/analysis.html" style="color: #FFFFFF; text-decoration: none">Final analysis</a>
+<a href="/" style="color: #FFFFFF; text-decoration: none">Open RFIfy</a>
+</div>
+<div style="flex: 0 1 180px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFC83D">Project</span>
+<a href="/site/team.html" style="color: #FFFFFF; text-decoration: none">Our team</a>
+<a href="/site/contact.html" style="color: #FFFFFF; text-decoration: none">Contact us</a>
+<a href="/#/signin" style="color: #FFFFFF; text-decoration: none">Sign in</a>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 13px; color: #DCE2F7"><span>© 2026 RFIfy</span></div>
+</div>
 </footer>
 </div>
-
+<script>
+(function () {
+  var active = 0, last = 4;
+  var cards = document.querySelectorAll(".hiw-card"), stops = document.querySelectorAll(".hiw-stop");
+  var prev = document.getElementById("hiw-prev"), next = document.getElementById("hiw-next");
+  function show(i) {
+    active = Math.min(Math.max(i, 0), last);
+    var start = Math.min(Math.max(active - 1, 0), 2);
+    cards.forEach(function (c) {
+      var n = Number(c.dataset.step), on = n === active;
+      c.hidden = n < start || n >= start + 3;
+      c.style.border = on ? "2px solid #FF8A3D" : "1px solid #E6E8EF";
+      c.style.boxShadow = on ? "0 16px 40px rgba(43,48,71,0.12)" : "none";
+      var num = c.querySelector(".hiw-num");
+      num.style.background = on ? "#FF8A3D" : "#323F8F";
+      num.style.color = on ? "#1F2650" : "#FFFFFF";
+    });
+    stops.forEach(function (s) {
+      var n = Number(s.dataset.step);
+      s.setAttribute("aria-current", n === active ? "step" : "false");
+      s.querySelector(".hiw-dot").style.border = n <= active ? "6px solid #FF8A3D" : "2px solid #CDD2DD";
+      s.querySelector(".hiw-dot").style.background = n < active ? "#FF8A3D" : "#FFFFFF";
+      s.querySelector(".hiw-label").style.color = n === active ? "#1F2650" : n < active ? "#913F05" : "#5B6478";
+    });
+    document.getElementById("hiw-fill").style.width = (active * 20) + "%";
+    document.getElementById("hiw-count").textContent = "Step " + (active + 1) + " of 5";
+    prev.disabled = active === 0;
+    next.disabled = active === last;
+  }
+  prev.onclick = function () { show(active - 1); };
+  next.onclick = function () { show(active + 1); };
+  stops.forEach(function (s) { s.onclick = function () { show(Number(s.dataset.step)); }; });
+  show(0);
+})();
+</script>
 </body>
 </html>
