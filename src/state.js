@@ -97,6 +97,15 @@ export class State {
 
   touch(key) { this.dirty.add(key); }
 
+  // Deletes everything this app has stored (all accounts, RFIs, logs and notifications).
+  async reset() {
+    if (usingRedis) await redis([["DEL", HASH]]);
+    else { fs.mkdirSync(path.dirname(LOCAL_FILE), { recursive: true }); fs.writeFileSync(LOCAL_FILE, "{}"); }
+    this.raw.clear();
+    this.cache.clear();
+    this.dirty.clear();
+  }
+
   keys(prefix) {
     const all = new Set([...this.raw.keys(), ...this.cache.keys()]);
     return [...all].filter((k) => k.startsWith(prefix));

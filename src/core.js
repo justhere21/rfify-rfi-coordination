@@ -30,7 +30,7 @@ export class Core {
   constructor(state) { this.s = state; }
 
   settings() {
-    return this.s.get("settings", { project_name: process.env.PROJECT_NAME || "Lee-Whedon Memorial Library Expansion", project_number: process.env.PROJECT_NUMBER || "2025-008", response_days: 7, delay_counting: "work_days", next_number: 1 });
+    return this.s.get("settings", { project_name: process.env.PROJECT_NAME || "Chicago Public School Remodel", project_number: process.env.PROJECT_NUMBER || "2026-001", response_days: 7, delay_counting: "work_days", next_number: 1 });
   }
   saveSettings(v) { this.s.set("settings", v); }
 
@@ -49,18 +49,23 @@ export class Core {
   saveDirectory(rows) {
     this.s.set("directory_csv", toCsv(["name", "username", "company", "active"], rows.map((r) => ({ ...r, active: r.active ? "true" : "false" }))));
   }
-  directoryCsv() { return this.s.get("directory_csv", "name,username,company,active\n"); }
+  directoryCsv() { return toCsv(["name", "email", "company", "role", "active"], this.people().map((p) => ({ ...p, active: p.active ? "true" : "false" }))); }
 
   credentials() { return this.s.get("credentials", {}); }
   saveCredentials(c) { this.s.set("credentials", c); }
   account(username) { return this.credentials()[username] ?? null; }
+  // People sign in and are identified by email. The internal account id never leaves the server.
+  idForEmail(email) {
+    const e = clean(email, 200).toLowerCase();
+    return e ? Object.values(this.credentials()).find((a) => a.email === e)?.username ?? null : null;
+  }
 
   person(username) {
     const a = this.account(username);
     if (!a) return null;
     const row = this.directory().find((r) => r.username === username);
     const c = this.company(a.company);
-    return { username, name: a.name, company: a.company, company_type: c?.company_type ?? null, role: ROLE_OF[c?.company_type] ?? null, active: row ? row.active : false, status: a.status };
+    return { username, email: a.email, name: a.name, company: a.company, company_type: c?.company_type ?? null, role: ROLE_OF[c?.company_type] ?? null, active: row ? row.active : false, status: a.status };
   }
 
   me(username) {
@@ -83,13 +88,16 @@ export class Core {
       rows.push({ name, username, company, active: true });
     };
     if (!gcPassword) fail("Set INITIAL_GC_PASSWORD in the project settings before the first sign-in.", 500);
-    add("mcollins", "Marcus Collins", "Christa Construction", gcEmail || "mcollins@example.com", gcPassword);
+    const missing = ["Devin Construction", "Chicago City Plumbing", "Chicago Structure", "Parrot Architect"].filter((c) => !this.company(c));
+    if (missing.length) fail(`data/companies.csv is out of date: it's missing ${missing.join(", ")}. Replace it with the new companies file and redeploy.`, 500);
+    add("adevin", "Alex Devin", "Devin Construction", gcEmail || "adevin@example.com", gcPassword);
     if (demoPassword) {
-      add("rmartin", "Robert Martin", "LMC Plumbing", "rmartin@example.com", demoPassword);
-      add("cwen", "Carrie Wen", "Javen", "cwen@example.com", demoPassword);
-      add("smae", "Sally Mae", "Passero Architect", "smae@example.com", demoPassword);
-      add("fgray", "Fred Gray", "EC4B Engineer", "fgray@example.com", demoPassword);
-      this.s.set("rates", { "LMC Plumbing": 1200, Javen: 1500 });
+      add("rmartin", "Robert Martin", "Chicago City Plumbing", "rmartin@example.com", demoPassword);
+      add("sjones", "Sarah Jones", "Chicago City Plumbing", "sjones@example.com", demoPassword);
+      add("jdon", "John Don", "Chicago City Plumbing", "jdon@example.com", demoPassword);
+      add("fgray", "Fred Gray", "Chicago Structure", "fgray@example.com", demoPassword);
+      add("smae", "Sally Mae", "Parrot Architect", "smae@example.com", demoPassword);
+      this.s.set("rates", { "Chicago City Plumbing": 1200 });
     }
     this.saveCredentials(creds);
     this.saveDirectory(rows);
@@ -123,7 +131,7 @@ export class Core {
     this.saveCredentials(creds);
     const token = this.issueToken("verify", username, 7 * 864e5);
     for (const gc of this.usersWithRole("gc")) this.notify(gc.username, { text: `${name} (${c.company_name}) asked to join the project.`, action: true, link: "#/directory" });
-    return { username, verify_token: token };
+    return { email, verify_token: token };
   }
 
   issueToken(type, username, ttl) {
@@ -157,8 +165,8 @@ export class Core {
 
   login(identity, password) {
     const id = clean(identity, 200).toLowerCase();
-    const a = Object.values(this.credentials()).find((x) => x.username === id || x.email === id);
-    if (!a || !verifyPassword(password, a.password)) fail("That username or password isn't right.", 401);
+    const a = Object.values(this.credentials()).find((x) => x.email === id);
+    if (!a || !verifyPassword(password, a.password)) fail("That email or password isn't right.", 401);
     if (!a.email_verified) fail("Verify your email first. Use the link from when you created your account.", 403);
     if (a.status === "pending") fail("Your account is waiting for the GC's approval.", 403);
     if (a.status === "declined") fail("The GC declined this account. Contact the GC if this is a mistake.", 403);
@@ -631,6 +639,7 @@ export class Core {
       this.notifyCompany(r.Subcontractor, { text: `${me.name} (GC) asked a question about ${r.RFI_ID}.`, rfi_id: r.RFI_ID, action: true });
       label = `Sent to ${r.Subcontractor}. Next action by ${r.Subcontractor}.`;
     } else if (action === "route") {
+      assignee = this.idForEmail(assignee) ?? assignee;
       const p = this.person(assignee);
       if (!p || !p.active) fail("Choose who to route it to.");
       if (p.company === r.Subcontractor) fail("To send it back to the subcontractor, use Request clarification.");
@@ -864,7 +873,7 @@ export class Core {
     const logs = this.logs();
     const st = this.settings();
     const delay = this.refresh(r, logs, st, t);
-    const person = (u) => { const p = this.person(u); return p ? { username: u, name: p.name, company: p.company, role: p.company_type } : { username: u, name: u, company: "", role: "" }; };
+    const person = (u) => { const p = this.person(u); return p ? { username: u, email: p.email, name: p.name, company: p.company, role: p.company_type } : { username: u, email: "", name: u, company: "", role: "" }; };
     const out = {
       rfi: r, today: t, my_action: this.isMyAction(r, me), next_by: this.nextLabel(r), days_open: daysOpen(r, t),
       submitter: r.Submitted_By ? person(r.Submitted_By) : null, reviewer: r.Assigned_Reviewer ? person(r.Assigned_Reviewer) : null,
@@ -879,7 +888,7 @@ export class Core {
       out.delay_calendar_total = delay.calendar.length;
       out.rate = this.rates()[r.Subcontractor] ?? null;
       out.suggested = r.Triage?.Suggested_Assignee ? person(r.Triage.Suggested_Assignee) : null;
-      out.route_options = this.triageDirectory().filter((p) => p.company !== r.Subcontractor).map((p) => ({ username: p.username, name: p.full_name, company: p.company, role: p.role }));
+      out.route_options = this.triageDirectory().filter((p) => p.company !== r.Subcontractor).map((p) => ({ username: p.username, email: this.account(p.username)?.email ?? "", name: p.full_name, company: p.company, role: p.role }));
       out.rejection_by = r.Rejection_Requested_By ? person(r.Rejection_Requested_By) : null;
       out.audit = (r.Audit ?? []).map((a) => ({ ...a, by_name: a.by === "System" ? "System" : this.person(a.by)?.name ?? a.by }));
     } else {

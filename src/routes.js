@@ -10,8 +10,10 @@ import { runPrefill } from "./triage.js";
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
 const COMPANIES_CSV = fs.readFileSync(path.join(ROOT, "data", "companies.csv"), "utf8");
-const DEMO_DIR = path.join(ROOT, "data", "demo");
+const DEMO_DIR = path.join(ROOT, "data", "demo", "chicago");
 const COOKIE = "rfify_session";
+// Change this to start the demo project over: on the next request, all stored data is deleted and the demo is recreated.
+const SEED_VERSION = "chicago-school-1";
 const SECURE = process.env.VERCEL ? "; Secure" : "";
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
@@ -29,12 +31,13 @@ function cookie(req, name) {
 const sessionCookie = (token) => `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${14 * 86400}${SECURE}`;
 const clearCookie = () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${SECURE}`;
 
+// Optional demo content for the Chicago school project. Each file is skipped if it isn't there.
 function demoSeed(core) {
-  const file = path.join(DEMO_DIR, "daily_logs_2026-03-16_to_03-17.json");
+  const file = path.join(DEMO_DIR, "daily_logs.json");
   if (fs.existsSync(file)) {
     const parsed = parseLogFile(path.basename(file), fs.readFileSync(file, "utf8"));
     const logs = core.logs();
-    ingestLogs(logs, parsed, { uploadId: "demo", fileName: path.basename(file), uploadedBy: "Marcus Collins (Christa Construction)", at: new Date().toISOString() });
+    ingestLogs(logs, parsed, { uploadId: "demo", fileName: path.basename(file), uploadedBy: "Alex Devin (Devin Construction)", at: new Date().toISOString() });
     core.s.set("logs", logs);
   }
   const rfiFile = path.join(DEMO_DIR, "demo_rfi.json");
@@ -77,13 +80,13 @@ async function route(req, core, url) {
   if (p === "/api/companies" && m === "GET") return json(core.companies().filter((c) => c.company_type !== "Owner").map((c) => ({ name: c.company_name, type: c.company_type })));
   if (p === "/api/signup" && m === "POST") {
     const b = await body(req);
-    const { username, verify_token } = core.signup(b);
-    return json({ username, verify_link: `/#/verify?token=${verify_token}` });
+    const { email, verify_token } = core.signup(b);
+    return json({ email, verify_link: `/#/verify?token=${verify_token}` });
   }
-  if (p === "/api/verify" && m === "POST") return json(core.verifyEmail((await body(req)).token));
+  if (p === "/api/verify" && m === "POST") { const { status } = core.verifyEmail((await body(req)).token); return json({ status }); }
   if (p === "/api/login" && m === "POST") {
     const b = await body(req);
-    const a = core.login(b.username, b.password);
+    const a = core.login(b.email, b.password);
     return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(issueSession(a)) });
   }
   if (p === "/api/logout" && m === "POST") return json({ ok: true }, 200, { "Set-Cookie": clearCookie() });
@@ -125,8 +128,8 @@ async function route(req, core, url) {
 
   if (p === "/api/directory" && m === "GET") { gc(); return json({ pending: core.pendingAccounts(), people: core.people(), companies: core.companies() }); }
   if (p === "/api/directory.csv" && m === "GET") { gc(); return new Response(core.directoryCsv(), { headers: { "Content-Type": "text/csv", "Content-Disposition": "attachment; filename=directory.csv" } }); }
-  if (p === "/api/directory/approve" && m === "POST") { gc(); const b = await body(req); core.approveAccount(b.username, Boolean(b.approve)); return json({ ok: true }); }
-  if (p === "/api/directory/active" && m === "POST") { gc(); const b = await body(req); core.setActive(b.username, b.active, me.username); return json({ ok: true }); }
+  if (p === "/api/directory/approve" && m === "POST") { gc(); const b = await body(req); core.approveAccount(core.idForEmail(b.email), Boolean(b.approve)); return json({ ok: true }); }
+  if (p === "/api/directory/active" && m === "POST") { gc(); const b = await body(req); core.setActive(core.idForEmail(b.email), b.active, me.username); return json({ ok: true }); }
 
   if (p === "/api/logs" && m === "GET") { gc(); const logs = core.logs(); return json({ uploads: logs.uploads.slice(0, 50), range: logRange(logs) }); }
   if (p === "/api/logs" && m === "POST") {
@@ -211,8 +214,10 @@ export async function handle(req) {
   try {
     await state.load();
     const core = new Core(state);
-    if (!state.get("seeded", false)) {
+    if (state.get("seed_version", null) !== SEED_VERSION) {
+      await state.reset();
       core.seed({ gcPassword: process.env.INITIAL_GC_PASSWORD, gcEmail: process.env.INITIAL_GC_EMAIL, demoPassword: process.env.DEMO_PASSWORD, demoLogs: demoSeed, companiesCsv: COMPANIES_CSV });
+      state.set("seed_version", SEED_VERSION);
     }
     const res = await route(req, core, url);
     await state.flush();

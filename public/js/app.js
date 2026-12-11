@@ -28,7 +28,7 @@ function header(active) {
           <a href="#/settings" role="menuitem">Settings</a>
           ${me.role === "gc" ? '<a href="#/directory" role="menuitem">Team &amp; directory</a>' : ""}
           <a href="#/inbox" role="menuitem">Inbox</a>
-          <a href="/site/" role="menuitem">About RFIfy</a>
+          <a href="/site/" role="menuitem">RFIfy website</a>
           <hr>
           <button id="logout" role="menuitem">Log out</button>
         </div>
@@ -38,7 +38,7 @@ function header(active) {
 }
 
 function publicHeader() {
-  return `<header class="topbar"><div class="topbar-in"><a class="wordmark" href="#/signin">RFI<span>fy</span></a><div class="top-right"><a href="/site/" style="color:#fff;font-weight:600;text-decoration:none">About RFIfy</a></div></div></header>`;
+  return `<header class="topbar"><div class="topbar-in"><a class="wordmark" href="#/signin">RFI<span>fy</span></a><div class="top-right"><a href="/site/" style="color:#fff;font-weight:600;text-decoration:none">← Back to home</a></div></div></header>`;
 }
 
 function bindShell() {
