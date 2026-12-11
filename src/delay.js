@@ -10,7 +10,7 @@ const ms = (d) => Date.parse(`${d}T00:00:00Z`);
 export const addDays = (d, n) => new Date(ms(d) + n * 864e5).toISOString().slice(0, 10);
 export const daysBetween = (a, b) => Math.round((ms(b) - ms(a)) / 864e5);
 
-export function today(tz = process.env.APP_TIMEZONE || "America/New_York") {
+export function today(tz = process.env.APP_TIMEZONE || "America/Chicago") {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 

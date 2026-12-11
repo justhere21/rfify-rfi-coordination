@@ -9,6 +9,33 @@ import { directoryPage } from "./directory.js";
 import { uploadPage } from "./upload.js";
 import { inboxPage } from "./inbox.js";
 
+// Brand theme: matches the RFIfy website (navy #323F8F, orange #FF8A3D, yellow #FFC83D, Archivo headings).
+const THEME_CSS = `
+body .topbar{background:#323F8F !important;border-bottom:4px solid #FF8A3D !important}
+body .wordmark{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em;color:#FFFFFF}
+body .wordmark span{color:#FFC83D}
+body h1,body h2{font-family:Archivo,Inter,system-ui,sans-serif;color:#1F2650;letter-spacing:-.02em}
+body .btn:not(.secondary):not(.green):not(.red):not(.orange){background:#323F8F;border-color:#323F8F;color:#FFFFFF}
+body .btn.orange{background:#FF8A3D;border-color:#FF8A3D;color:#1F2650}
+body .btn{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+body .btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(31,38,80,.2);filter:brightness(1.06)}
+body .btn:not(:disabled):active{transform:translateY(0);box-shadow:0 2px 6px rgba(31,38,80,.2)}
+body .auth a:not(.btn),body main a:not(.btn):not(.stat){color:#3A54A8}
+body a:focus-visible,body button:focus-visible{outline:3px solid #FFC83D;outline-offset:2px}
+body .topbar .top-right > a{border-radius:8px;padding:8px 10px;transition:background-color .16s ease}
+body .topbar .top-right > a:hover{background:rgba(255,255,255,.12)}
+@media (prefers-reduced-motion:reduce){body .btn{transition:none}body .btn:hover{transform:none}}
+`;
+if (!document.getElementById("rfify-theme")) {
+  const fonts = document.createElement("link");
+  fonts.rel = "stylesheet";
+  fonts.href = "https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&display=swap";
+  const style = document.createElement("style");
+  style.id = "rfify-theme";
+  style.textContent = THEME_CSS;
+  document.head.append(fonts, style);
+}
+
 export const ctx = { me: null, project: null, unread: 0 };
 const root = document.getElementById("app");
 const PUBLIC = new Set(["signin", "signup", "verify", "reset", "forgot", "waiting"]);
