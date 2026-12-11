@@ -12,8 +12,7 @@ export async function settingsPage(el) {
       <form id="acct" class="stack">
         <div class="grid2"><label class="field">Full name<input type="text" name="name" value="${esc(s.me.name)}" required></label>
         <label class="field">Email<input type="email" name="email" value="${esc(s.me.email)}" required></label></div>
-        <div class="grid2"><label class="field">Username<input type="text" value="${esc(s.me.username)}" readonly></label>
-        <label class="field">Company<input type="text" value="${esc(s.me.company)}" readonly></label></div>
+        <label class="field">Company<input type="text" value="${esc(s.me.company)}" readonly></label>
         <p class="err" role="alert"></p><div><button class="btn" type="submit">Save account</button></div></form>
       <hr style="border:0;border-top:1px solid var(--line);width:100%">
       <h3>Change password</h3>

@@ -19,7 +19,7 @@ export async function authPage(page, el) {
   if (page === "signin") {
     el.innerHTML = `<div class="auth"><h1>Sign in to RFIfy</h1>
       <form class="stack">
-        ${field("Username or email", '<input type="text" name="username" autocomplete="username" required>')}
+        ${field("Email", '<input type="email" name="email" autocomplete="email" required>')}
         ${field("Password", '<input type="password" name="password" autocomplete="current-password" required>')}
         <p class="err" role="alert"></p>
         <button class="btn" type="submit">Sign in</button>
@@ -47,7 +47,7 @@ export async function authPage(page, el) {
     bindForm(el, async (v) => {
       const r = await api("/signup", { method: "POST", body: v });
       el.innerHTML = `<div class="auth"><h1>Verify your email</h1>
-        <p style="margin:0">Your username is <strong>${esc(r.username)}</strong>. Verify your email, then the GC approves your account.</p>
+        <p style="margin:0">You'll sign in with <strong>${esc(r.email)}</strong>. Verify your email, then the GC approves your account.</p>
         <a class="btn" href="${esc(r.verify_link)}">Verify my email</a></div>`;
     });
     return;

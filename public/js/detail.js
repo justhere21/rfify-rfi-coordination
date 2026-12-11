@@ -144,7 +144,7 @@ function aiDefaults(d) {
       approve: r.Simple_Answer ?? "",
       reject: r.Rejection_Requested ? r.Rejection_Reason ?? "" : ""
     },
-    assignee: !suggestedIsSub && d.suggested ? d.suggested.username : (d.reviewer?.username ?? d.route_options[0]?.username ?? "")
+    assignee: !suggestedIsSub && d.suggested ? d.suggested.email : (d.reviewer?.email ?? d.route_options[0]?.email ?? "")
   };
 }
 
@@ -216,14 +216,14 @@ function gcDecision(d, state) {
   const suggestion = d.suggested ? (d.suggested.company === r.Subcontractor ? `Request clarification from ${d.suggested.name} (${d.suggested.company})` : `Route to ${d.suggested.name} (${d.suggested.company})`) : null;
   const designAnswer = r.Status === "Answered" ? [...d.thread].reverse().find((m) => m.kind === "answer") : null;
   const lastRevision = r.Status === "Under Review" ? [...d.thread].reverse().find((m) => m.kind === "revision") : null;
-  const goLabel = ui.action === "clarify" ? `Send to ${r.Subcontractor}` : ui.action === "route" ? `Route to ${d.route_options.find((o) => o.username === ui.assignee)?.name ?? "reviewer"}` : cur[4];
-  const differs = ui.action === "route" && d.suggested && ui.assignee !== d.suggested.username;
+  const goLabel = ui.action === "clarify" ? `Send to ${r.Subcontractor}` : ui.action === "route" ? `Route to ${d.route_options.find((o) => o.email === ui.assignee)?.name ?? "reviewer"}` : cur[4];
+  const differs = ui.action === "route" && d.suggested && ui.assignee !== d.suggested.email;
   return `<section class="card decision stack" aria-labelledby="dec-h"><h2 id="dec-h">Your decision</h2>
     ${designAnswer ? `<div class="quote"><div class="by">Answer from ${esc(designAnswer.from_name)} · ${esc(designAnswer.from_company)} · ${esc(fmtTime(designAnswer.at))}</div>${esc(designAnswer.text)}</div>` : ""}
     ${lastRevision && !designAnswer ? `<div class="quote"><div class="by">Revision requested by ${esc(lastRevision.from_name)} · ${esc(lastRevision.from_company)} · ${esc(fmtTime(lastRevision.at))}</div>${esc(lastRevision.text)}</div>` : ""}
     ${suggestion && !designAnswer ? `<div class="suggest">AI suggests: <strong>${esc(suggestion)}</strong></div>` : ""}
     <div class="choices" role="group" aria-label="Action">${Object.entries(GC_ACTIONS).map(([k, a]) => `<button class="choice ${ui.action === k ? "on" : ""}" aria-pressed="${ui.action === k}" data-action="${k}"><strong>${a[0]}</strong><span>${a[1]}</span></button>`).join("")}</div>
-    ${ui.action === "route" ? `<label class="field">Route to<select id="assignee">${d.route_options.map((o) => `<option value="${esc(o.username)}" ${o.username === ui.assignee ? "selected" : ""}>${esc(o.name)} · ${esc(o.company)} · ${esc(o.role)}${d.suggested?.username === o.username ? " (AI suggestion)" : ""}</option>`).join("")}</select></label>
+    ${ui.action === "route" ? `<label class="field">Route to<select id="assignee">${d.route_options.map((o) => `<option value="${esc(o.email)}" ${o.email === ui.assignee ? "selected" : ""}>${esc(o.name)} · ${esc(o.company)} · ${esc(o.role)}${d.suggested?.email === o.email ? " (AI suggestion)" : ""}</option>`).join("")}</select></label>
       ${differs ? `<label class="field">Why not the AI's suggestion? <span class="hint">Required when you don't follow the AI's suggestion. Saved to the history.</span><input type="text" id="override" value="${esc(ui.override)}"></label>` : ""}` : ""}
     ${ui.action === "clarify" ? `<div><span class="muted">To</span> <strong>${d.submitter ? `${esc(d.submitter.name)} and everyone` : "Everyone"} at ${esc(r.Subcontractor)}</strong></div>` : ""}
     <label class="field">${ui.action === "clarify" ? `Message to ${esc(r.Subcontractor)}` : cur[2]} <span class="hint">${cur[3]}</span><textarea id="msg" rows="5">${esc(ui.msgs[ui.action])}</textarea></label>
